@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "ars-db",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "f19bc8ae-67ef-4a77-a29e-b7563734d095",
       "migrations_dir": "../migrations"
     }
   ]
