@@ -38,7 +38,7 @@
         <button class="mobile-menu" id="menuToggle" aria-label="باز کردن منو">☰</button>
         <div class="breadcrumb">پلتفرم بازی <span>/</span> <b id="pageName">خانه</b></div>
         <div class="top-actions">
-          <div class="coin-pill"><span>✦</span><b id="coinBalance">۱۲۰</b><small>ARS</small></div>
+          <div class="coin-pill"><span>✦</span><b id="coinBalance">۰</b><small>ARS</small></div>
           <button class="profile-button" id="profileButton"><span class="avatar">S</span><span class="profile-name" id="profileName">بازیکن مهمان</span><span class="chevron">⌄</span></button>
         </div>
       </header>
@@ -70,6 +70,7 @@
     </main>
   </div>
 
+  <div class="modal-backdrop" id="authModal" aria-hidden="true"><section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><button class="modal-close" id="authClose" aria-label="بستن">×</button><div class="auth-brand">ARS<span>✦</span></div><h2 id="authTitle">به ARS خوش آمدی</h2><p id="authSubtitle">وارد حساب خودت شو یا یک حساب رایگان بساز.</p><div class="auth-tabs"><button type="button" class="auth-tab active" data-auth-mode="login">ورود</button><button type="button" class="auth-tab" data-auth-mode="register">ثبت‌نام</button></div><form id="authForm"><label>نام کاربری<input id="authUsername" name="username" autocomplete="username" minlength="3" maxlength="20" required placeholder="مثلاً player_01"></label><label id="displayNameField" hidden>نام نمایشی<input id="authDisplayName" name="display_name" maxlength="40" placeholder="نامی که دیگران می‌بینند"></label><label>رمز عبور<input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="حداقل ۸ نویسه"></label><p class="auth-error" id="authError" role="alert"></p><button class="primary-button auth-submit" id="authSubmit" type="submit">ورود به حساب</button></form><div class="auth-account" id="authAccount" hidden><div class="account-avatar" id="accountAvatar">A</div><b id="accountDisplayName"></b><span id="accountUsername"></span><div class="account-coins">✦ <strong id="accountCoins">۰</strong> ARS Coins</div><button class="secondary-button" id="logoutButton" type="button">خروج از حساب</button></div><small class="auth-footnote">با ثبت‌نام، ۱۲۰ سکه خوش‌آمدگویی دریافت می‌کنی.</small></section></div>
   <div class="modal-backdrop" id="gameModal" aria-hidden="true"><section class="game-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="بستن">×</button><div class="modal-art" id="modalArt"><span>ARS GAME</span></div><div class="modal-content"><div class="tag-row"><span class="tag purple" id="modalCategory">ماجراجویی</span><span class="rating">★ <span id="modalRating">4.8</span></span></div><h2 id="modalTitle">عنوان بازی</h2><p id="modalDescription"></p><div class="modal-notice">این بازی فعلاً نمونه نمایشی است. بعداً فایل واقعی بازی از سرور اجرا خواهد شد.</div><button class="primary-button" id="modalPlay">متوجه شدم</button></div></section></div>
   <div class="toast" id="toast" role="status"></div>
   <script src="app.js"></script>
