@@ -82,8 +82,17 @@ export default {
           return json({ok:true},200,origin);
         }
         if(match && request.method==="DELETE") {
-          await env.DB.prepare("DELETE FROM games WHERE id=?").bind(match[1]).run();
-          return json({ok:true},200,origin);
+          const id=match[1];
+          const game=await env.DB.prepare("SELECT id FROM games WHERE id=?").bind(id).first();
+          if(!game) return json({error:"این بازی پیدا نشد یا قبلاً حذف شده است."},404,origin);
+          // Remove dependent records first; otherwise D1 foreign-key constraints block deletion.
+          await env.DB.batch([
+            env.DB.prepare("DELETE FROM favorites WHERE game_id=?").bind(id),
+            env.DB.prepare("DELETE FROM game_sessions WHERE game_id=?").bind(id),
+            env.DB.prepare("DELETE FROM purchases WHERE game_id=?").bind(id),
+            env.DB.prepare("DELETE FROM games WHERE id=?").bind(id)
+          ]);
+          return json({ok:true,deleted_id:id},200,origin);
         }
         return json({error:"Not found"},404,origin);
       }
