@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090a12">
+  <meta name="description" content="ARS؛ دنیای بازی‌های ساخته‌شده با هوش مصنوعی">
+  <title>ARS — دنیای بازی‌ها</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="ARS خانه"><span class="brand-mark">A</span><span>ARS<span class="brand-dot">.</span></span></a>
+      <div class="side-label">منو</div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="home"><span>⌂</span> خانه</button>
+        <button class="nav-item" data-view="discover"><span>◈</span> کشف بازی‌ها</button>
+        <button class="nav-item" data-view="popular"><span>↗</span> محبوب‌ترین‌ها</button>
+        <button class="nav-item" data-view="new"><span>✦</span> تازه‌ها</button>
+        <button class="nav-item" data-view="favorites"><span>♡</span> علاقه‌مندی‌ها</button>
+      </nav>
+      <div class="side-label category-label">دسته‌بندی‌ها</div>
+      <nav class="side-nav categories">
+        <button class="nav-item" data-category="ماجراجویی"><span>⚔</span> ماجراجویی</button>
+        <button class="nav-item" data-category="ترسناک"><span>☠</span> ترسناک</button>
+        <button class="nav-item" data-category="معمایی"><span>◉</span> معمایی</button>
+        <button class="nav-item" data-category="شبیه‌سازی"><span>▦</span> شبیه‌سازی</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="mini-promo"><div class="promo-icon">✧</div><b>بازی خودت رو بساز</b><p>ایده‌ات رو به یک تجربه بازی تبدیل کن.</p><span>به‌زودی در ARS</span></div><div class="side-foot">ARS Platform <span>نسخه آزمایشی ۰.۱</span></div></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuToggle" aria-label="باز کردن منو">☰</button>
+        <div class="breadcrumb">پلتفرم بازی <span>/</span> <b id="pageName">خانه</b></div>
+        <div class="top-actions">
+          <div class="coin-pill"><span>✦</span><b id="coinBalance">۱۲۰</b><small>ARS</small></div>
+          <button class="profile-button" id="profileButton"><span class="avatar">S</span><span class="profile-name" id="profileName">بازیکن مهمان</span><span class="chevron">⌄</span></button>
+        </div>
+      </header>
+
+      <section class="welcome-row">
+        <div><div class="eyebrow"><span class="live-dot"></span> دنیای بازی‌های بی‌پایان</div><h1>وقتشه وارد <em>بازی</em> بشی.</h1><p>بازی‌های خاص و خلاقانه‌ای که با هوش مصنوعی ساخته شده‌اند، اینجا منتظر تو هستند.</p></div>
+        <div class="hero-orb" aria-hidden="true"><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div><div class="orb-core">A<span>✦</span></div><i class="orb-spark spark-one">✧</i><i class="orb-spark spark-two">✦</i></div>
+      </section>
+
+      <section class="search-row">
+        <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="اسم بازی یا سبک موردعلاقه‌ات رو جست‌وجو کن..."><kbd>⌘ K</kbd></label>
+        <button class="filter-button" id="filterButton">☷ <span>فیلترها</span></button>
+      </section>
+
+      <section class="featured-section" id="featuredSection">
+        <div class="section-heading"><div><div class="eyebrow">انتخاب سردبیر</div><h2>بازی <em>ویژه</em> امروز</h2></div><span class="section-count">FEATURED · 01</span></div>
+        <article class="featured-card">
+          <div class="featured-art art-featured"><div class="art-glow"></div><div class="featured-symbol">N<span>Ø</span></div><div class="art-caption">THE LAST SIGNAL</div><div class="art-lines"></div></div>
+          <div class="featured-info"><div class="tag-row"><span class="tag purple">ویژه</span><span class="tag">ماجراجویی</span><span class="rating">★ 4.9</span></div><h3>آخرین سیگنال</h3><p>در جهانی خاموش، تنها یک سیگنال مرموز باقی مانده. حقیقت را پیدا کن؛ قبل از اینکه دیر شود.</p><div class="featured-meta"><span>◷ ۲۰ دقیقه</span><span>♙ تک‌نفره</span><span>✦ رایگان</span></div><button class="primary-button" data-play="last-signal">شروع بازی <span>←</span></button></div>
+        </article>
+      </section>
+
+      <section class="games-section" id="gamesSection">
+        <div class="section-heading games-heading"><div><div class="eyebrow" id="listEyebrow">برای تو انتخاب کردیم</div><h2 id="listTitle">بازی‌های <em>محبوب</em></h2></div><button class="text-button" id="seeAll">مشاهده همه <span>←</span></button></div>
+        <div class="game-grid" id="gameGrid"></div>
+        <div class="empty-state" id="emptyState" hidden><span>⌕</span><h3>بازی‌ای پیدا نشد</h3><p>عبارت دیگری را جست‌وجو کن.</p></div>
+      </section>
+      <footer class="footer"><span>© ۲۰۲۶ ARS Platform</span><span>ساخته‌شده برای تجربه‌های متفاوت <b>✦</b></span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="gameModal" aria-hidden="true"><section class="game-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="بستن">×</button><div class="modal-art" id="modalArt"><span>ARS GAME</span></div><div class="modal-content"><div class="tag-row"><span class="tag purple" id="modalCategory">ماجراجویی</span><span class="rating">★ <span id="modalRating">4.8</span></span></div><h2 id="modalTitle">عنوان بازی</h2><p id="modalDescription"></p><div class="modal-notice">این بازی فعلاً نمونه نمایشی است. بعداً فایل واقعی بازی از سرور اجرا خواهد شد.</div><button class="primary-button" id="modalPlay">متوجه شدم</button></div></section></div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
