@@ -71,7 +71,7 @@ export default {
           await env.DB.prepare("INSERT INTO games (id,slug,title,description,category,cover_url,launch_url,price_coins,reward_coins,is_featured,is_published) VALUES (?,?,?,?,?,?,?,?,?,?,?)").bind(id,slug,title,description,category,cover||null,launch,price,reward,d?.is_featured?1:0,d?.is_published===false?0:1).run();
           return json({ok:true,id},201,origin);
         }
-        const match=url.pathname.match(/^\\/api\\/admin\\/games\\/([a-f0-9]+)$/);
+        const match=url.pathname.match(/^\/api\/admin\/games\/([a-f0-9]+)$/);
         if(match && request.method==="PUT") {
           const d=await bodyJson(request), id=match[1];
           const title=String(d?.title||"").trim().slice(0,80), slug=String(d?.slug||"").trim().toLowerCase(), launch=String(d?.launch_url||"").trim(), cover=String(d?.cover_url||"").trim();
