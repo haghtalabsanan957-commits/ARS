@@ -1,19 +1,10 @@
-const games = [
- {id:"last-signal",title:"آخرین سیگنال",category:"ماجراجویی",rating:4.9,players:"تک‌نفره",time:"۲۰ دقیقه",price:0,icon:"◉",art:"art-blue",badge:"ویژه",description:"در جهانی خاموش، تنها یک سیگنال مرموز باقی مانده. حقیقت را پیدا کن؛ قبل از اینکه دیر شود.",popular:99},
- {id:"shadow-house",title:"خانه سایه‌ها",category:"ترسناک",rating:4.8,players:"تک‌نفره",time:"۳۰ دقیقه",price:0,icon:"⌂",art:"art-red",badge:"محبوب",description:"خانه‌ای متروکه، صداهایی از طبقه بالا و رازی که نباید کشف می‌شد.",popular:95},
- {id:"neon-run",title:"فرار نئون",category:"اکشن",rating:4.7,players:"تک‌نفره",time:"۱۵ دقیقه",price:0,icon:"⚡",art:"art-violet",badge:"جدید",description:"در شهر نئونی بدو، از موانع عبور کن و رکورد خودت را بشکن.",popular:90},
- {id:"lost-temple",title:"معبد گمشده",category:"ماجراجویی",rating:4.6,players:"تک‌نفره",time:"۲۵ دقیقه",price:30,icon:"♜",art:"art-gold",badge:"ویژه",description:"رد نشانه‌های باستانی را دنبال کن و راز معبد فراموش‌شده را پیدا کن.",popular:87},
- {id:"mind-lab",title:"آزمایشگاه ذهن",category:"معمایی",rating:4.8,players:"تک‌نفره",time:"۲۰ دقیقه",price:0,icon:"⌬",art:"art-green",badge:"محبوب",description:"با حل معماهای هوشمندانه از آزمایشگاهی عجیب راه خروج را پیدا کن.",popular:85},
- {id:"tiny-world",title:"دنیای کوچک",category:"شبیه‌سازی",rating:4.5,players:"تک‌نفره",time:"آزاد",price:20,icon:"✿",art:"art-pink",badge:"جدید",description:"جهان کوچک خودت را بساز، گسترش بده و از آن مراقبت کن.",popular:78},
- {id:"deep-space",title:"اعماق فضا",category:"ماجراجویی",rating:4.4,players:"تک‌نفره",time:"۳۵ دقیقه",price:0,icon:"✧",art:"art-blue",badge:"رایگان",description:"در سفری میان‌ستاره‌ای، سیاره‌های ناشناخته را کشف کن.",popular:72},
- {id:"cipher",title:"رمز آخر",category:"معمایی",rating:4.7,players:"تک‌نفره",time:"۱۰ دقیقه",price:0,icon:"⌘",art:"art-violet",badge:"رایگان",description:"پیام‌های رمزگذاری‌شده را بخوان و قبل از پایان زمان، پاسخ را پیدا کن.",popular:70}
-];
+let games = [];
 const $ = s => document.querySelector(s);
 const favorites = new Set(JSON.parse(localStorage.getItem("ars-favorites") || "[]"));
 let currentView = "home", activeCategory = "", toastTimer;
 const fa = n => new Intl.NumberFormat("fa-IR").format(n);
 function showToast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2300)}
-function render(list){const grid=$("#gameGrid");grid.innerHTML="";$("#emptyState").hidden=list.length>0;list.forEach(g=>{const card=document.createElement("article");card.className="game-card";card.innerHTML=`<div class="game-art ${g.art}"><span class="art-icon">${g.icon}</span><span class="card-badge">${g.badge}</span><button class="favorite-btn ${favorites.has(g.id)?"is-favorite":""}" data-favorite="${g.id}" aria-label="علاقه‌مندی">${favorites.has(g.id)?"♥":"♡"}</button></div><div class="game-info"><div class="game-title-row"><h3>${g.title}</h3><span class="game-rating">★ ${g.rating}</span></div><p>${g.category} · ${g.players}</p><div class="game-bottom"><span>${g.price?fa(g.price)+" سکه":"رایگان"} · ◷ ${g.time}</span><button class="card-play" data-play="${g.id}">مشاهده</button></div></div>`;grid.appendChild(card)})}
+function render(list){const grid=$("#gameGrid");grid.innerHTML="";$("#emptyState").hidden=list.length>0;list.forEach(g=>{const card=document.createElement("article");card.className="game-card";const art=document.createElement("div");art.className="game-art "+(g.art||"art-violet");if(g.cover_url){art.style.backgroundImage="linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.62)),url("+JSON.stringify(g.cover_url)+")";art.style.backgroundSize="cover";art.style.backgroundPosition="center"}const icon=document.createElement("span");icon.className="art-icon";icon.textContent=g.icon||"🎮";const badge=document.createElement("span");badge.className="card-badge";badge.textContent=g.badge||"بازی";const fav=document.createElement("button");fav.className="favorite-btn "+(favorites.has(g.id)?"is-favorite":"");fav.dataset.favorite=g.id;fav.setAttribute("aria-label","علاقه‌مندی");fav.textContent=favorites.has(g.id)?"♥":"♡";art.append(icon,badge,fav);const info=document.createElement("div");info.className="game-info";const row=document.createElement("div");row.className="game-title-row";const title=document.createElement("h3");title.textContent=g.title;const rating=document.createElement("span");rating.className="game-rating";rating.textContent="★ "+(g.rating||"—");row.append(title,rating);const desc=document.createElement("p");desc.textContent=(g.category||"بازی")+" · "+(g.players||"تک‌نفره");const bottom=document.createElement("div");bottom.className="game-bottom";const meta=document.createElement("span");meta.textContent=(g.price?fa(g.price)+" سکه":"رایگان")+" · ◷ "+(g.time||"نامشخص");const play=document.createElement("button");play.className="card-play";play.dataset.play=g.id;play.textContent="مشاهده";bottom.append(meta,play);info.append(row,desc,bottom);card.append(art,info);grid.appendChild(card)})}
 function setView(view,title){currentView=view;activeCategory="";$("#pageName").textContent=title;$("#listTitle").innerHTML=title==="خانه"?'بازی‌های <em>محبوب</em>':title;$("#listEyebrow").textContent=title==="خانه"?"برای تو انتخاب کردیم":"فهرست بازی‌ها";$("#featuredSection").style.display=view==="home"?"block":"none";let list=[...games];if(view==="popular")list.sort((a,b)=>b.popular-a.popular);if(view==="new")list=list.filter(g=>g.badge==="جدید");if(view==="favorites")list=list.filter(g=>favorites.has(g.id));render(list);document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));}
 function openGame(id){const g=games.find(x=>x.id===id);if(!g)return;$("#modalTitle").textContent=g.title;$("#modalCategory").textContent=g.category;$("#modalRating").textContent=g.rating;$("#modalDescription").textContent=g.description;$("#modalArt").className="modal-art "+g.art;$("#modalArt").innerHTML="<span>"+g.title+"</span>";$("#gameModal").classList.add("open");$("#gameModal").setAttribute("aria-hidden","false")}
 document.addEventListener("click",e=>{const play=e.target.closest("[data-play]");if(play)openGame(play.dataset.play);const fav=e.target.closest("[data-favorite]");if(fav){const id=fav.dataset.favorite;favorites.has(id)?favorites.delete(id):favorites.add(id);localStorage.setItem("ars-favorites",JSON.stringify([...favorites]));fav.classList.toggle("is-favorite",favorites.has(id));fav.textContent=favorites.has(id)?"♥":"♡";if(currentView==="favorites")setView("favorites","علاقه‌مندی‌ها") }const nav=e.target.closest("[data-view]");if(nav){const names={home:"خانه",discover:"کشف بازی‌ها",popular:"محبوب‌ترین‌ها",new:"تازه‌ها",favorites:"علاقه‌مندی‌ها"};setView(nav.dataset.view,names[nav.dataset.view]);$("#sidebar").classList.remove("open")}const cat=e.target.closest("[data-category]");if(cat){activeCategory=cat.dataset.category;$("#pageName").textContent=activeCategory;$("#listTitle").textContent=activeCategory;$("#featuredSection").style.display="none";render(games.filter(g=>g.category===activeCategory));$("#sidebar").classList.remove("open")}});
@@ -28,28 +19,41 @@ $("#seeAll").onclick=()=>setView("discover","کشف بازی‌ها");
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#searchInput").focus()}if(e.key==="Escape")$("#modalClose").click()});
 const API_BASE = "https://ars-api.sananhagh2.workers.dev";
 async function loadPublishedGames(){
+  const featured=$("#featuredSection");
+  if(featured) featured.style.display="none";
   try{
-    const response=await fetch(API_BASE+"/api/games",{headers:{accept:"application/json"}});
-    if(!response.ok) throw new Error("API unavailable");
+    const response=await fetch(API_BASE+"/api/games",{headers:{accept:"application/json"},cache:"no-store"});
+    if(!response.ok) throw new Error("API returned "+response.status);
     const data=await response.json();
-    if(Array.isArray(data.games)){
-      data.games.forEach(remote=>{
-        const local=games.find(g=>g.id===remote.slug);
-        if(local){
-          local.title=remote.title;
-          local.description=remote.description||local.description;
-          local.category=remote.category||local.category;
-          local.price=Number(remote.price_coins)||0;
-        }
-      });
-      const published=new Set(data.games.map(g=>g.slug));
-      const visible=games.filter(g=>published.has(g.id));
-      if(visible.length) games.splice(0,games.length,...visible);
-    }
+    if(!Array.isArray(data.games)) throw new Error("پاسخ فهرست بازی‌ها معتبر نیست.");
+    const arts=["art-blue","art-red","art-violet","art-gold","art-green","art-pink"];
+    const icons=["🎮","◉","⚡","⌘","✦","♜"];
+    games=data.games.map((remote,index)=>({
+      id:remote.slug,
+      slug:remote.slug,
+      title:remote.title,
+      description:remote.description||"",
+      category:remote.category||"بازی",
+      rating:4.5,
+      players:"تک‌نفره",
+      time:"—",
+      price:Number(remote.price_coins)||0,
+      reward:Number(remote.reward_coins)||0,
+      icon:icons[index%icons.length],
+      art:arts[index%arts.length],
+      badge:remote.is_featured?"ویژه":(Number(remote.price_coins)>0?"ویژه":"رایگان"),
+      popular:remote.is_featured?1:0,
+      cover_url:remote.cover_url||"",
+      launch_url:remote.launch_url||""
+    }));
+    if(currentView==="home") render([...games]);
+    else setView(currentView,$("#pageName").textContent);
   }catch(error){
-    console.info("ARS API is not reachable; showing local demo catalogue.",error);
+    console.error("Could not load ARS games:",error);
+    games=[];
+    render([]);
+    showToast("دریافت بازی‌ها از سرور ناموفق بود.");
   }
-  render([...games].sort((a,b)=>b.popular-a.popular));
 }
 loadPublishedGames();
 const AUTH_API=API_BASE+"/api/auth";
