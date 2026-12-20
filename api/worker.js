@@ -54,6 +54,28 @@ export default {
         const admin=await getUser(request,env);
         if(!admin) return json({error:"ابتدا وارد حساب شو."},401,origin);
         if(admin.role!=="admin") return json({error:"دسترسی مدیریت نداری."},403,origin);
+        if(url.pathname==="/api/admin/upload-cover" && request.method==="POST") {
+          if(!env.GITHUB_TOKEN) return json({error:"آپلود هنوز پیکربندی نشده؛ توکن GitHub در تنظیمات Worker لازم است."},503,origin);
+          const d=await bodyJson(request);
+          const name=String(d?.name||"cover").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,80);
+          const type=String(d?.type||"");
+          const data=String(d?.data||"");
+          const allowed={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif"};
+          if(!allowed[type]) return json({error:"فرمت تصویر باید PNG، JPG، WEBP یا GIF باشد."},400,origin);
+          if(!data || data.length>2800000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return json({error:"حجم تصویر بیش از حد مجاز است یا فایل معتبر نیست. حداکثر حجم ۲ مگابایت است."},400,origin);
+          const path="uploads/covers/"+Date.now()+"-"+randomId(6)+"."+allowed[type];
+          const gh=await fetch("https://api.github.com/repos/haghtalabsanan957-commits/ARS/contents/"+path,{
+            method:"PUT",
+            headers:{"authorization":"Bearer "+env.GITHUB_TOKEN,"accept":"application/vnd.github+json","content-type":"application/json","x-github-api-version":"2022-11-28"},
+            body:JSON.stringify({message:"Upload ARS game cover: "+name,content:data})
+          });
+          const result=await gh.json().catch(()=>({}));
+          if(!gh.ok) {
+            console.error("GitHub cover upload failed",gh.status,result);
+            return json({error:gh.status===401||gh.status===403?"توکن GitHub معتبر نیست یا مجوز نوشتن در مخزن را ندارد.":"آپلود در GitHub ناموفق بود؛ دوباره تلاش کن."},502,origin);
+          }
+          return json({ok:true,path,url:"https://raw.githubusercontent.com/haghtalabsanan957-commits/ARS/main/"+path},201,origin);
+        }
         if(url.pathname==="/api/admin/games" && request.method==="GET") {
           const {results}=await env.DB.prepare("SELECT id,slug,title,description,category,price_coins,reward_coins,cover_url,launch_url,is_featured,is_published,created_at FROM games ORDER BY created_at DESC LIMIT 200").all();
           return json({games:results},200,origin);
