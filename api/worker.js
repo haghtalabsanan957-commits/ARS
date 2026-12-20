@@ -4,7 +4,7 @@ const json = (data, status = 200, origin = "*") => new Response(JSON.stringify(d
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
     "access-control-allow-origin": origin,
-    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
     "access-control-allow-headers": "content-type, authorization"
   }
 });
@@ -43,7 +43,7 @@ async function profile(user, env) {
 export default {
   async fetch(request, env) {
     const url=new URL(request.url), origin=validOrigin(request.headers.get("origin"));
-    if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"content-type, authorization","access-control-max-age":"86400"}});
+    if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"GET, POST, PUT, DELETE, OPTIONS","access-control-allow-headers":"content-type, authorization","access-control-max-age":"86400"}});
     try {
       if(url.pathname==="/api/health" && request.method==="GET") return json({ok:true,service:"ARS API",version:"0.2.0"},200,origin);
       if(url.pathname==="/api/games" && request.method==="GET") {
