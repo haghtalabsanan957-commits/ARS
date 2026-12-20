@@ -12,7 +12,7 @@ ARS یک پلتفرم فارسی‌زبان برای کشف، دسته‌بند�
 
 ## معماری
 - GitHub: کد منبع
-- Cloudflare Pages/Workers Static Assets: رابط کاربری (میزبانی فرانت‌اند هنوز باید متصل شود)
+- Cloudflare Pages: رابط کاربری منتشر شده روی `https://ars-platform.pages.dev` (استقرار اولیه مستقیم انجام شده؛ اتصال خودکار GitHub هنوز فعال نیست)
 - Cloudflare Workers: API (اسکلت در پوشه `api/`)
 - Cloudflare D1: دیتابیس `ars-db` ساخته شده و جدول‌های اولیه اعمال شده‌اند
 - Cloudflare R2: فایل‌ها و تصاویر بازی‌ها (هنوز راه‌اندازی نشده)
@@ -22,6 +22,9 @@ ARS یک پلتفرم فارسی‌زبان برای کشف، دسته‌بند�
 - دیتابیس D1 با نام `ars-db` در محدوده اروپا ساخته شده است.
 - طرح اولیه دیتابیس در `migrations/0001_initial.sql` قرار دارد.
 - Worker با نام `ars-api` منتشر شده و به دیتابیس D1 متصل است.
+- پروژه Pages با نام `ars-platform` ساخته و اولین deployment آن با موفقیت منتشر شده است.
+- آدرس سایت: `https://ars-platform.pages.dev` (آدرس deployment اولیه: `https://f5d4b84a.ars-platform.pages.dev`).
+- اتصال GitHub به Pages هنگام راه‌اندازی با خطای داخلی نصب Git در Cloudflare مواجه شد؛ بنابراین انتشار فعلی مستقیم است و commitهای بعدی به‌صورت خودکار deploy نمی‌شوند.
 - آدرس API: `https://ars-api.sananhagh2.workers.dev`
 - endpoint سلامت: `/api/health`؛ فهرست بازی‌ها: `/api/games`.
 - هشت بازی نمونه در دیتابیس ثبت شده‌اند و فرانت‌اند برای دریافت کاتالوگ از API استفاده می‌کند.
