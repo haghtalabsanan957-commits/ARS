@@ -47,8 +47,45 @@ export default {
     try {
       if(url.pathname==="/api/health" && request.method==="GET") return json({ok:true,service:"ARS API",version:"0.2.0"},200,origin);
       if(url.pathname==="/api/games" && request.method==="GET") {
-        const {results}=await env.DB.prepare("SELECT id,slug,title,description,category,price_coins,cover_url,is_featured,is_published FROM games WHERE is_published=1 ORDER BY is_featured DESC,created_at DESC LIMIT 100").all();
+        const {results}=await env.DB.prepare("SELECT id,slug,title,description,category,price_coins,reward_coins,cover_url,launch_url,is_featured,is_published FROM games WHERE is_published=1 ORDER BY is_featured DESC,created_at DESC LIMIT 100").all();
         return json({games:results},200,origin);
+      }
+      if(url.pathname.startsWith("/api/admin/")) {
+        const admin=await getUser(request,env);
+        if(!admin) return json({error:"ابتدا وارد حساب شو."},401,origin);
+        if(admin.role!=="admin") return json({error:"دسترسی مدیریت نداری."},403,origin);
+        if(url.pathname==="/api/admin/games" && request.method==="GET") {
+          const {results}=await env.DB.prepare("SELECT id,slug,title,description,category,price_coins,reward_coins,cover_url,launch_url,is_featured,is_published,created_at FROM games ORDER BY created_at DESC LIMIT 200").all();
+          return json({games:results},200,origin);
+        }
+        if(url.pathname==="/api/admin/games" && request.method==="POST") {
+          const d=await bodyJson(request);
+          const title=String(d?.title||"").trim().slice(0,80), slug=String(d?.slug||"").trim().toLowerCase();
+          const description=String(d?.description||"").trim().slice(0,1000), category=String(d?.category||"other").trim().slice(0,40);
+          const launch=String(d?.launch_url||"").trim(), cover=String(d?.cover_url||"").trim();
+          const price=Math.max(0,Math.min(100000,Number(d?.price_coins)||0)), reward=Math.max(0,Math.min(100000,Number(d?.reward_coins)||0));
+          if(!title || !/^[a-z0-9-]{3,50}$/.test(slug)) return json({error:"عنوان و شناسه انگلیسی معتبر وارد کن."},400,origin);
+          try { const u=new URL(launch); if(u.protocol!=="https:") throw 0; } catch { return json({error:"لینک اجرای بازی باید یک آدرس HTTPS معتبر باشد."},400,origin); }
+          if(cover){try{const u=new URL(cover);if(u.protocol!=="https:")throw 0;}catch{return json({error:"لینک تصویر باید HTTPS باشد."},400,origin)}}
+          const id=randomId(16);
+          await env.DB.prepare("INSERT INTO games (id,slug,title,description,category,cover_url,launch_url,price_coins,reward_coins,is_featured,is_published) VALUES (?,?,?,?,?,?,?,?,?,?,?)").bind(id,slug,title,description,category,cover||null,launch,price,reward,d?.is_featured?1:0,d?.is_published===false?0:1).run();
+          return json({ok:true,id},201,origin);
+        }
+        const match=url.pathname.match(/^\\/api\\/admin\\/games\\/([a-f0-9]+)$/);
+        if(match && request.method==="PUT") {
+          const d=await bodyJson(request), id=match[1];
+          const title=String(d?.title||"").trim().slice(0,80), slug=String(d?.slug||"").trim().toLowerCase(), launch=String(d?.launch_url||"").trim(), cover=String(d?.cover_url||"").trim();
+          if(!title || !/^[a-z0-9-]{3,50}$/.test(slug)) return json({error:"عنوان و شناسه انگلیسی معتبر وارد کن."},400,origin);
+          try{if(new URL(launch).protocol!=="https:")throw 0}catch{return json({error:"لینک بازی باید HTTPS باشد."},400,origin)}
+          try{if(cover && new URL(cover).protocol!=="https:")throw 0}catch{return json({error:"لینک تصویر باید HTTPS باشد."},400,origin)}
+          await env.DB.prepare("UPDATE games SET slug=?,title=?,description=?,category=?,cover_url=?,launch_url=?,price_coins=?,reward_coins=?,is_featured=?,is_published=?,updated_at=datetime('now') WHERE id=?").bind(slug,title,String(d.description||"").slice(0,1000),String(d.category||"other").slice(0,40),cover||null,launch,Math.max(0,Math.min(100000,Number(d.price_coins)||0)),Math.max(0,Math.min(100000,Number(d.reward_coins)||0)),d.is_featured?1:0,d.is_published===false?0:1,id).run();
+          return json({ok:true},200,origin);
+        }
+        if(match && request.method==="DELETE") {
+          await env.DB.prepare("DELETE FROM games WHERE id=?").bind(match[1]).run();
+          return json({ok:true},200,origin);
+        }
+        return json({error:"Not found"},404,origin);
       }
       if(url.pathname==="/api/auth/register" && request.method==="POST") {
         const data=await bodyJson(request);
