@@ -24,7 +24,7 @@ export default {
     if (url.pathname === "/api/games" && request.method === "GET") {
       if (!env.DB) return json({ error: "Database binding is not configured" }, 503);
       const { results } = await env.DB.prepare(
-        "SELECT id, slug, title, description, category, cover_url, is_featured, is_published FROM games WHERE is_published = 1 ORDER BY is_featured DESC, created_at DESC LIMIT 100"
+        "SELECT id, slug, title, description, category, price_coins, cover_url, is_featured, is_published FROM games WHERE is_published = 1 ORDER BY is_featured DESC, created_at DESC LIMIT 100"
       ).all();
       return json({ games: results });
     }
