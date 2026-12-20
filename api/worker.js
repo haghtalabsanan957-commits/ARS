@@ -145,7 +145,7 @@ export default {
         if(!salt || await passwordHash(current,salt)!==stored) return json({error:"رمز عبور فعلی اشتباه است."},401,origin);
         const newSalt=randomId(16), newHash=await passwordHash(next,newSalt);
         await env.DB.prepare("UPDATE users SET password_hash=?,updated_at=datetime('now') WHERE id=?").bind(newSalt+":"+newHash,user.id).run();
-        const currentToken=(request.headers.get("authorization")||"").replace(/^Bearer\\s+/i,"");
+        const currentToken=(request.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
         if(currentToken.length===64) await env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token_hash<>?").bind(user.id,await sha256(currentToken)).run();
         return json({ok:true},200,origin);
       }
