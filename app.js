@@ -22,7 +22,7 @@ $("#modalClose").onclick=()=>{$("#gameModal").classList.remove("open");$("#gameM
 $("#modalPlay").onclick=()=>{$("#gameModal").classList.remove("open");showToast("اجرای بازی واقعی در مرحله بعد اضافه می‌شود.")};
 $("#gameModal").addEventListener("click",e=>{if(e.target.id==="gameModal")$("#modalClose").click()});
 $("#menuToggle").onclick=()=>$("#sidebar").classList.toggle("open");
-$("#profileButton").onclick=()=>showToast("حساب کاربری در نسخه بعدی فعال می‌شود.");
+
 $("#filterButton").onclick=()=>showToast("فیلترهای پیشرفته به‌زودی اضافه می‌شوند.");
 $("#seeAll").onclick=()=>setView("discover","کشف بازی‌ها");
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#searchInput").focus()}if(e.key==="Escape")$("#modalClose").click()});
@@ -52,3 +52,68 @@ async function loadPublishedGames(){
   render([...games].sort((a,b)=>b.popular-a.popular));
 }
 loadPublishedGames();
+const AUTH_API=API_BASE+"/api/auth";
+let authToken=sessionStorage.getItem("ars-token")||"", currentUser=null, authMode="login";
+function setAccount(user){
+  currentUser=user;
+  $("#profileName").textContent=user?user.display_name:"بازیکن مهمان";
+  $("#coinBalance").textContent=fa(user?user.coins:0);
+  $("#profileButton").querySelector(".avatar").textContent=user?(user.display_name||user.username).slice(0,1).toUpperCase():"S";
+}
+function openAuth(){
+  $("#authModal").classList.add("open");$("#authModal").setAttribute("aria-hidden","false");
+  $("#authAccount").hidden= !currentUser;
+  $("#authForm").hidden=!!currentUser;
+  if(currentUser){
+    $("#accountDisplayName").textContent=currentUser.display_name;
+    $("#accountUsername").textContent="@"+currentUser.username;
+    $("#accountAvatar").textContent=(currentUser.display_name||currentUser.username).slice(0,1).toUpperCase();
+    $("#accountCoins").textContent=fa(currentUser.coins);
+  } else setAuthMode("login");
+}
+function closeAuth(){$("#authModal").classList.remove("open");$("#authModal").setAttribute("aria-hidden","true")}
+function setAuthMode(mode){
+  authMode=mode;const registering=mode==="register";
+  document.querySelectorAll("[data-auth-mode]").forEach(b=>b.classList.toggle("active",b.dataset.authMode===mode));
+  $("#displayNameField").hidden=!registering;
+  $("#authTitle").textContent=registering?"ساخت حساب ARS":"ورود به ARS";
+  $("#authSubtitle").textContent=registering?"حساب رایگان بساز و ۱۲۰ سکه هدیه بگیر.":"اطلاعات حساب خودت را وارد کن.";
+  $("#authSubmit").textContent=registering?"ساخت حساب و دریافت هدیه":"ورود به حساب";
+  $("#authPassword").autocomplete=registering?"new-password":"current-password";
+  $("#authError").textContent="";
+}
+async function authRequest(path,body){
+  const res=await fetch(AUTH_API+path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(data.error||"ارتباط با سرور برقرار نشد.");
+  return data;
+}
+$("#profileButton").onclick=openAuth;
+$("#authClose").onclick=closeAuth;
+$("#authModal").addEventListener("click",e=>{if(e.target.id==="authModal")closeAuth()});
+document.querySelectorAll("[data-auth-mode]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.authMode)));
+$("#authForm").addEventListener("submit",async e=>{
+  e.preventDefault();const button=$("#authSubmit");button.disabled=true;button.textContent="لطفاً صبر کن...";
+  $("#authError").textContent="";
+  try{
+    const payload={username:$("#authUsername").value.trim(),password:$("#authPassword").value};
+    if(authMode==="register")payload.display_name=$("#authDisplayName").value.trim()||payload.username;
+    const data=await authRequest(authMode==="register"?"/register":"/login",payload);
+    authToken=data.token;sessionStorage.setItem("ars-token",authToken);setAccount(data.user);openAuth();
+    showToast(authMode==="register"?"حساب ساخته شد؛ ۱۲۰ سکه هدیه گرفتی!":"با موفقیت وارد شدی.");
+  }catch(err){$("#authError").textContent=err.message}
+  finally{button.disabled=false;button.textContent=authMode==="register"?"ساخت حساب و دریافت هدیه":"ورود به حساب"}
+});
+$("#logoutButton").onclick=async()=>{
+  try{if(authToken)await fetch(AUTH_API+"/logout",{method:"POST",headers:{authorization:"Bearer "+authToken}})}catch{}
+  authToken="";sessionStorage.removeItem("ars-token");setAccount(null);closeAuth();showToast("از حساب خارج شدی.");
+};
+async function restoreAccount(){
+  if(!authToken){setAccount(null);return}
+  try{
+    const res=await fetch(AUTH_API+"/me",{headers:{authorization:"Bearer "+authToken}});
+    if(!res.ok)throw new Error("expired");
+    const data=await res.json();setAccount(data.user);
+  }catch{authToken="";sessionStorage.removeItem("ars-token");setAccount(null)}
+}
+restoreAccount();
