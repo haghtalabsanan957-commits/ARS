@@ -26,4 +26,29 @@ $("#profileButton").onclick=()=>showToast("حساب کاربری در نسخه �
 $("#filterButton").onclick=()=>showToast("فیلترهای پیشرفته به‌زودی اضافه می‌شوند.");
 $("#seeAll").onclick=()=>setView("discover","کشف بازی‌ها");
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#searchInput").focus()}if(e.key==="Escape")$("#modalClose").click()});
-render([...games].sort((a,b)=>b.popular-a.popular));
+const API_BASE = "https://ars-api.sananhagh2.workers.dev";
+async function loadPublishedGames(){
+  try{
+    const response=await fetch(API_BASE+"/api/games",{headers:{accept:"application/json"}});
+    if(!response.ok) throw new Error("API unavailable");
+    const data=await response.json();
+    if(Array.isArray(data.games)){
+      data.games.forEach(remote=>{
+        const local=games.find(g=>g.id===remote.slug);
+        if(local){
+          local.title=remote.title;
+          local.description=remote.description||local.description;
+          local.category=remote.category||local.category;
+          local.price=Number(remote.price_coins)||0;
+        }
+      });
+      const published=new Set(data.games.map(g=>g.slug));
+      const visible=games.filter(g=>published.has(g.id));
+      if(visible.length) games.splice(0,games.length,...visible);
+    }
+  }catch(error){
+    console.info("ARS API is not reachable; showing local demo catalogue.",error);
+  }
+  render([...games].sort((a,b)=>b.popular-a.popular));
+}
+loadPublishedGames();
