@@ -117,3 +117,7 @@ async function restoreAccount(){
   }catch{authToken="";sessionStorage.removeItem("ars-token");setAccount(null)}
 }
 restoreAccount();
+
+async function accountSettingsRequest(path,payload){const res=await fetch(AUTH_API+path,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+authToken},body:JSON.stringify(payload)});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"خطا در ذخیره تنظیمات");return data}
+$("#changeUsernameForm").addEventListener("submit",async e=>{e.preventDefault();$("#usernameError").textContent="";try{const d=await accountSettingsRequest("/change-username",{username:$("#newUsername").value.trim(),password:$("#usernameConfirmPassword").value});setAccount(d.user);$("#accountUsername").textContent="@"+d.user.username;$("#usernameConfirmPassword").value="";showToast("نام کاربری تغییر کرد.")}catch(err){$("#usernameError").textContent=err.message}});
+$("#changePasswordForm").addEventListener("submit",async e=>{e.preventDefault();$("#passwordError").textContent="";if($("#newPassword").value!==$("#repeatPassword").value){$("#passwordError").textContent="تکرار رمز جدید یکسان نیست.";return}try{await accountSettingsRequest("/change-password",{current_password:$("#currentPassword").value,new_password:$("#newPassword").value});$("#currentPassword").value=$("#newPassword").value=$("#repeatPassword").value="";showToast("رمز عبور تغییر کرد؛ نشست‌های دیگر خارج شدند.")}catch(err){$("#passwordError").textContent=err.message}});
