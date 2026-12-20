@@ -122,6 +122,33 @@ export default {
         if(!user) return json({error:"نشست معتبر نیست."},401,origin);
         return json({user:await profile(user,env)},200,origin);
       }
+      if(url.pathname==="/api/auth/change-username" && request.method==="POST") {
+        const user=await getUser(request,env), data=await bodyJson(request);
+        if(!user) return json({error:"ابتدا وارد حساب شو."},401,origin);
+        const username=String(data?.username||"").trim().toLowerCase(), password=String(data?.password||"");
+        if(!/^[a-z0-9_]{3,20}$/.test(username)) return json({error:"نام کاربری باید ۳ تا ۲۰ نویسه و شامل حروف انگلیسی، عدد یا _ باشد."},400,origin);
+        const row=await env.DB.prepare("SELECT password_hash FROM users WHERE id=?").bind(user.id).first();
+        const [salt,stored]=(row?.password_hash||"").split(":");
+        if(!salt || await passwordHash(password,salt)!==stored) return json({error:"رمز عبور فعلی اشتباه است."},401,origin);
+        try { await env.DB.prepare("UPDATE users SET username=?,updated_at=datetime('now') WHERE id=?").bind(username,user.id).run(); }
+        catch { return json({error:"این نام کاربری قبلاً گرفته شده است."},409,origin); }
+        const updated=await env.DB.prepare("SELECT id,username,display_name,avatar_url,role,level FROM users WHERE id=?").bind(user.id).first();
+        return json({user:await profile(updated,env)},200,origin);
+      }
+      if(url.pathname==="/api/auth/change-password" && request.method==="POST") {
+        const user=await getUser(request,env), data=await bodyJson(request);
+        if(!user) return json({error:"ابتدا وارد حساب شو."},401,origin);
+        const current=String(data?.current_password||""), next=String(data?.new_password||"");
+        if(next.length<8 || next.length>128) return json({error:"رمز جدید باید حداقل ۸ و حداکثر ۱۲۸ نویسه باشد."},400,origin);
+        const row=await env.DB.prepare("SELECT password_hash FROM users WHERE id=?").bind(user.id).first();
+        const [salt,stored]=(row?.password_hash||"").split(":");
+        if(!salt || await passwordHash(current,salt)!==stored) return json({error:"رمز عبور فعلی اشتباه است."},401,origin);
+        const newSalt=randomId(16), newHash=await passwordHash(next,newSalt);
+        await env.DB.prepare("UPDATE users SET password_hash=?,updated_at=datetime('now') WHERE id=?").bind(newSalt+":"+newHash,user.id).run();
+        const currentToken=(request.headers.get("authorization")||"").replace(/^Bearer\\s+/i,"");
+        if(currentToken.length===64) await env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token_hash<>?").bind(user.id,await sha256(currentToken)).run();
+        return json({ok:true},200,origin);
+      }
       if(url.pathname==="/api/auth/logout" && request.method==="POST") {
         const token=(request.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
         if(token.length===64) await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha256(token)).run();
